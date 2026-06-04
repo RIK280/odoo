@@ -1,5 +1,6 @@
 import json
 import logging
+import os
 import requests
 import xmlrpc.client
 
@@ -33,10 +34,12 @@ from urllib.parse import quote
 # 5, 6 are done with threadpool
 
 # Odoo
-odoo_url = 'http://localhost:8069'
-odoo_db = 'odoo_db'
-odoo_username = 'admin'
-odoo_password = 'admin'
+odoo_url = os.environ.get('ODOO_URL', 'http://localhost:8069')
+odoo_db = os.environ.get('ODOO_DB', 'odoo_db')
+odoo_username = os.environ.get('ODOO_USERNAME', 'admin')
+odoo_password = os.environ.get('ODOO_PASSWORD')
+if not odoo_password:
+    raise RuntimeError('ODOO_PASSWORD environment variable is required')
 
 # Google service account
 GOOGLE_CLOUD_STORAGE_ENDPOINT = 'https://storage.googleapis.com'

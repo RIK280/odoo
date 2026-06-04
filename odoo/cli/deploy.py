@@ -70,14 +70,14 @@ class Deploy(Command):
         parser.add_argument('--db', dest='db', help='Database to use if server does not use db-filter.')
         parser.add_argument('--login', dest='login', default="admin", help='Login (default=admin)')
         parser.add_argument('--password', dest='password', default="admin", help='Password (default=admin)')
-        parser.add_argument('--verify-ssl', action='store_true', help='Verify SSL certificate')
+        parser.add_argument('--no-verify-ssl', action='store_true', help='Disable SSL certificate verification (not recommended)')
         parser.add_argument('--force', action='store_true', help='Force init even if module is already installed. (will update `noupdate="1"` records)')
         if not cmdargs:
             sys.exit(parser.print_help())
 
         args = parser.parse_args(args=cmdargs)
 
-        if not args.verify_ssl:
+        if args.no_verify_ssl:
             self.session.verify = False
 
         try:

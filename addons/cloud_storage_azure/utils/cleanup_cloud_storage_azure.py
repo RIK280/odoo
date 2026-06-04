@@ -1,4 +1,5 @@
 import logging
+import os
 import requests
 import xmlrpc.client
 
@@ -31,18 +32,22 @@ from urllib.parse import quote
 # 5, 6 are done with threadpool
 
 # odoo
-odoo_url = 'http://localhost:8069'
-odoo_db = 'odoo_db'
-odoo_username = 'admin'
-odoo_password = 'admin'
+odoo_url = os.environ.get('ODOO_URL', 'http://localhost:8069')
+odoo_db = os.environ.get('ODOO_DB', 'odoo_db')
+odoo_username = os.environ.get('ODOO_USERNAME', 'admin')
+odoo_password = os.environ.get('ODOO_PASSWORD')
+if not odoo_password:
+    raise RuntimeError('ODOO_PASSWORD environment variable is required')
 
 # Azure
 X_MS_VERSION = '2023-11-03'
-azure_container_name = 'container_name'
-azure_account_name = 'account_name'
-azure_tenant_id = 'tenant_id'
-azure_client_id = 'client_id'
-azure_client_secret = 'client_secret'
+azure_container_name = os.environ.get('AZURE_CONTAINER_NAME', 'container_name')
+azure_account_name = os.environ.get('AZURE_ACCOUNT_NAME', 'account_name')
+azure_tenant_id = os.environ.get('AZURE_TENANT_ID')
+azure_client_id = os.environ.get('AZURE_CLIENT_ID')
+azure_client_secret = os.environ.get('AZURE_CLIENT_SECRET')
+if not all([azure_tenant_id, azure_client_id, azure_client_secret]):
+    raise RuntimeError('AZURE_TENANT_ID, AZURE_CLIENT_ID, and AZURE_CLIENT_SECRET environment variables are required')
 
 # Get Azure OAuth token
 azure_token_url = f"https://login.microsoftonline.com/{azure_tenant_id}/oauth2/token"
