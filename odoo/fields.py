@@ -2738,7 +2738,7 @@ class Image(Binary):
             return value
         try:
             img = base64.b64decode(value or '') or False
-        except:
+        except (ValueError, binascii.Error):
             raise UserError(env._("Image is not encoded in base64."))
 
         if img and guess_mimetype(img, '') == 'image/webp':

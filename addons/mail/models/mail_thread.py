@@ -4427,8 +4427,8 @@ class MailThread(models.AbstractModel):
             try: # avoid to make an exists, lets be optimistic and try to read it.
                 if user.active:
                     return [(user.partner_id.id, default_subtype_ids, 'mail.message_user_assigned' if user != self.env.user else False)]
-            except:
-                pass
+            except Exception:
+                _logger.debug("Could not read user %s for auto-subscribe", user_id, exc_info=True)
         return []
 
     def _message_auto_subscribe_notify(self, partner_ids, template):

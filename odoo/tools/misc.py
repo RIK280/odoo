@@ -1456,7 +1456,8 @@ def parse_date(env: Environment, value: str, lang_code: str | None = None) -> da
     locale = babel_locale_parse(lang.code)
     try:
         return babel.dates.parse_date(value, locale=locale)
-    except:
+    except (ValueError, IndexError):
+        _logger.debug("Failed to parse date %r with locale %s", value, locale)
         return value
 
 
@@ -1488,7 +1489,8 @@ def format_datetime(
     try:
         context_tz = pytz.timezone(tz_name)
         localized_datetime = utc_datetime.astimezone(context_tz)
-    except Exception:
+    except pytz.UnknownTimeZoneError:
+        _logger.debug("Unknown timezone %r, falling back to UTC", tz_name)
         localized_datetime = utc_datetime
 
     lang = get_lang(env, lang_code)
@@ -1540,7 +1542,8 @@ def format_time(
         try:
             context_tz = pytz.timezone(tz_name)
             localized_time = utc_datetime.astimezone(context_tz).timetz()
-        except Exception:
+        except pytz.UnknownTimeZoneError:
+            _logger.debug("Unknown timezone %r, falling back to UTC", tz_name)
             localized_time = utc_datetime.timetz()
 
     lang = get_lang(env, lang_code)

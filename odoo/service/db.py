@@ -227,7 +227,7 @@ def _drop_conn(cr, db_name):
                             %(pid_col)s != pg_backend_pid()""" % {'pid_col': pid_col},
                    (db_name,))
     except Exception:
-        pass
+        _logger.debug("Failed to terminate connections for database %r", db_name, exc_info=True)
 
 @check_db_management_enabled
 def exp_drop(db_name):

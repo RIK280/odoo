@@ -83,8 +83,8 @@ class PostgreSQLHandler(logging.Handler):
                 if module.current_test:
                     try:
                         metadata['test'] = module.current_test.get_log_metadata()
-                    except:
-                        pass
+                    except Exception:
+                        _logger.debug("Failed to get log metadata from current test", exc_info=True)
 
                 if metadata:
                     val = (*val, json.dumps(metadata))

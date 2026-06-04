@@ -419,7 +419,7 @@ class WebsiteEventController(http.Controller):
         if searches.get('tags'):
             try:
                 tag_ids = literal_eval(searches['tags'])
-            except:
+            except (ValueError, SyntaxError):
                 pass
             else:
                 # perform a search to filter on existing / valid tags implicitely + apply rules on color
