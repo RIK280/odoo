@@ -342,7 +342,8 @@ class IrActionsActWindow(models.Model):
                     eval_ctx = dict(self.env.context)
                     try:
                         ctx = safe_eval(values.get('context', '{}'), eval_ctx)
-                    except:
+                    except Exception:
+                        _logger.debug("Failed to evaluate action context %r", values.get('context', '{}'))
                         ctx = {}
                     values['help'] = self.with_context(**ctx).env[model].get_empty_list_help(values.get('help', ''))
         return result
@@ -1070,10 +1071,10 @@ class IrActionsServer(models.Model):
                     expr = int(action.value)
                     if expr == 0 and action.update_field_id.ttype == 'many2one':
                         expr = False
-                except Exception:
-                    pass
+                except (ValueError, TypeError):
+                    _logger.debug("Could not convert %r to int for field %s", action.value, action.update_field_id.name)
             elif action.update_field_id.ttype == 'float':
-                with contextlib.suppress(Exception):
+                with contextlib.suppress(ValueError, TypeError):
                     expr = float(action.value)
             result[action.id] = expr
         return result

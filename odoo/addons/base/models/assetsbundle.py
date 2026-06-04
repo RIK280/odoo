@@ -751,8 +751,8 @@ class WebAsset(object):
         if self._last_modified is None:
             try:
                 self.stat()
-            except Exception:  # most likely nor a file or an attachment, skip it
-                pass
+            except Exception:  # most likely not a file or an attachment, skip it
+                _logger.debug("Could not stat asset %s", self.name, exc_info=True)
             if self._filename and self.bundle.is_debug_assets:  # usually _last_modified should be set exept in debug=assets
                 self._last_modified = os.path.getmtime(self._filename)
             elif self._ir_attach:
@@ -780,7 +780,7 @@ class WebAsset(object):
             raise AssetError('%s is not utf-8 encoded.' % self.name)
         except IOError:
             raise AssetNotFound('File %s does not exist.' % self.name)
-        except:
+        except Exception:
             raise AssetError('Could not get content for %s.' % self.name)
 
     def minify(self):

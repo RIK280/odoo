@@ -1361,7 +1361,7 @@ class BaseModel(metaclass=MetaModel):
             except UserError as e:
                 global_error_message = dict(data_list[0]['info'], type='error', message=str(e))
             except Exception:
-                pass
+                _logger.debug("Batch import failed, falling back to record-by-record", exc_info=True)
 
             errors = 0
             # try again, this time record by record

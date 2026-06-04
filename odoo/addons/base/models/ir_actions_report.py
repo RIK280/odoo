@@ -55,7 +55,7 @@ try:
             fnt.descent = -157
     createBarcodeDrawing('Code128', value='foo', format='png', width=100, height=100, humanReadable=1, fontName=_DEFAULT_BARCODE_FONT).asString('png')
 except Exception:
-    pass
+    _logger.debug("Failed to initialize barcode font, using default", exc_info=True)
 
 
 def _get_wkhtmltopdf_bin():
@@ -616,7 +616,7 @@ class IrActionsReport(models.Model):
             else:
                 if err:
                     _logger.warning('wkhtmltopdf: %s' % err)
-        except:
+        except Exception:
             raise
         finally:
             if temp_session:

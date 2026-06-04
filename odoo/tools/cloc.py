@@ -128,8 +128,11 @@ class Cloc(object):
                     for j in ['cloc_exclude', 'demo', 'demo_xml']:
                         exclude_list.extend(d.get(j, []))
                     break
+            except FileNotFoundError:
+                continue
             except Exception:
-                pass
+                import logging
+                logging.getLogger(__name__).debug("Failed to parse manifest %s", manifest_path, exc_info=True)
         if not exclude:
             exclude = set()
         for i in filter(None, exclude_list):

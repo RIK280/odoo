@@ -198,7 +198,7 @@ class CustomerPortal(Controller):
                 for field in set(['country_id', 'state_id']) & set(values.keys()):
                     try:
                         values[field] = int(values[field])
-                    except:
+                    except (ValueError, TypeError):
                         values[field] = False
                 values.update({'zip': values.pop('zipcode', '')})
                 self.on_account_update(values, partner)

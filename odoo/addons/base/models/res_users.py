@@ -1119,11 +1119,11 @@ class Users(models.Model):
             # A user can not self-deactivate
             self.with_user(SUPERUSER_ID).action_archive()
         except Exception:
-            pass
+            _logger.debug("Could not archive user %s during deletion request", self, exc_info=True)
         try:
             self.partner_id.action_archive()
         except Exception:
-            pass
+            _logger.debug("Could not archive partner %s during deletion request", self.partner_id, exc_info=True)
         # Add users in the deletion queue
         self.env['res.users.deletion'].create(res_users_deletion_values)
 
