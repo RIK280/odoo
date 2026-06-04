@@ -20,6 +20,7 @@ from odoo.tools.rendering_tools import convert_inline_template_to_qweb, parse_in
 
 _logger = logging.getLogger(__name__)
 
+
 def _safe_format(tools_fn, fallback_value, **kwargs):
     """Call a ``tools.format_*`` function, returning *fallback_value* on locale errors."""
     try:
@@ -38,6 +39,7 @@ def format_datetime(env, dt, tz=False, dt_format='medium', lang_code=False):
 
 def format_time(env, time, tz=False, time_format='medium', lang_code=False):
     return _safe_format(tools.format_time, time, env=env, value=time, tz=tz, time_format=time_format, lang_code=lang_code)
+
 
 class MailRenderMixin(models.AbstractModel):
     _name = 'mail.render.mixin'
