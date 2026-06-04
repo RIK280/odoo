@@ -2,7 +2,11 @@
 # Part of Odoo. See LICENSE file for full copyright and licensing details.
 
 from odoo import api, models
-from odoo.osv import expression
+
+from odoo.addons.event.models.event_template_utils import (
+    cleanup_event_schedulers,
+    filter_event_search_domain,
+)
 
 
 class MailTemplate(models.Model):
@@ -17,13 +21,9 @@ class MailTemplate(models.Model):
         key is set, we add our domain in the `domain` in the `_search`
         method to filtrate the mail templates.
         """
-        if self.env.context.get('filter_template_on_event'):
-            domain = expression.AND([[('model', '=', 'event.registration')], domain])
-        return super()._search(domain, *args, **kwargs)
+        return super()._search(filter_event_search_domain(self.env, domain), *args, **kwargs)
 
     def unlink(self):
         res = super().unlink()
-        domain = ('template_ref', 'in', [f"{template._name},{template.id}" for template in self])
-        self.env['event.mail'].sudo().search([domain]).unlink()
-        self.env['event.type.mail'].sudo().search([domain]).unlink()
+        cleanup_event_schedulers(self.env, self)
         return res

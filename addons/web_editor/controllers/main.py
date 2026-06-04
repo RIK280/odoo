@@ -14,6 +14,7 @@ from lxml import etree
 from PIL import Image, ImageDraw, ImageFont
 
 from odoo import http, tools
+from odoo.addons.html_editor.controllers.main import clean_context, update_svg_colors
 from odoo.http import STATIC_CACHE, Response, request
 from odoo.tools.image import binary_to_image, image_data_uri, get_webp_size
 from odoo.tools.misc import file_open
@@ -27,26 +28,6 @@ logger = logging.getLogger(__name__)
 DEFAULT_LIBRARY_ENDPOINT = 'https://media-api.odoo.com'
 DEFAULT_OLG_ENDPOINT = 'https://olg.api.odoo.com'
 
-
-def get_existing_attachment(IrAttachment, vals):
-    """
-    Check if an attachment already exists for the same vals. Return it if
-    so, None otherwise.
-    """
-    fields = dict(vals)
-    # Falsy res_id defaults to 0 on attachment creation.
-    fields['res_id'] = fields.get('res_id') or 0
-    raw, datas = fields.pop('raw', None), fields.pop('datas', None)
-    domain = [(field, '=', value) for field, value in fields.items()]
-    if fields.get('type') == 'url':
-        if 'url' not in fields:
-            return None
-        domain.append(('checksum', '=', False))
-    else:
-        if not (raw or datas):
-            return None
-        domain.append(('checksum', '=', IrAttachment._compute_checksum(raw or b64decode(datas))))
-    return IrAttachment.search(domain, limit=1) or None
 
 class Web_Editor(http.Controller):
     #------------------------------------------------------
@@ -266,10 +247,7 @@ class Web_Editor(http.Controller):
 
 
     def _clean_context(self):
-        # avoid allowed_company_ids which may erroneously restrict based on website
-        context = dict(request.context)
-        context.pop('allowed_company_ids', None)
-        request.update_env(context=context)
+        clean_context()
 
     @http.route("/web_editor/get_assets_editor_resources", type="json", auth="user", website=True)
     def get_assets_editor_resources(self, key, get_views=True, get_scss=True, get_js=True, bundles=False, bundles_restriction=[], only_user_custom_files=True):
@@ -436,47 +414,7 @@ class Web_Editor(http.Controller):
             raise werkzeug.exceptions.NotFound()
 
     def _update_svg_colors(self, options, svg):
-        user_colors = []
-        svg_options = {}
-        default_palette = {
-            '1': '#3AADAA',
-            '2': '#7C6576',
-            '3': '#F6F6F6',
-            '4': '#FFFFFF',
-            '5': '#383E45',
-        }
-        bundle_css = None
-        regex_hex = r'#[0-9A-F]{6,8}'
-        regex_rgba = r'rgba?\(\d{1,3}, ?\d{1,3}, ?\d{1,3}(?:, ?[0-9.]{1,4})?\)'
-        for key, value in options.items():
-            colorMatch = re.match('^c([1-5])$', key)
-            if colorMatch:
-                css_color_value = value
-                # Check that color is hex or rgb(a) to prevent arbitrary injection
-                if not re.match(r'(?i)^%s$|^%s$' % (regex_hex, regex_rgba), css_color_value.replace(' ', '')):
-                    if re.match('^o-color-([1-5])$', css_color_value):
-                        if not bundle_css:
-                            bundle = 'web.assets_frontend'
-                            asset = request.env["ir.qweb"]._get_asset_bundle(bundle)
-                            bundle_css = asset.css().index_content
-                        color_search = re.search(r'(?i)--%s:\s+(%s|%s)' % (css_color_value, regex_hex, regex_rgba), bundle_css)
-                        if not color_search:
-                            raise werkzeug.exceptions.BadRequest()
-                        css_color_value = color_search.group(1)
-                    else:
-                        raise werkzeug.exceptions.BadRequest()
-                user_colors.append([tools.html_escape(css_color_value), colorMatch.group(1)])
-            else:
-                svg_options[key] = value
-
-        color_mapping = {default_palette[palette_number]: color for color, palette_number in user_colors}
-        # create a case-insensitive regex to match all the colors to replace, eg: '(?i)(#3AADAA)|(#7C6576)'
-        regex = '(?i)%s' % '|'.join('(%s)' % color for color in color_mapping.keys())
-
-        def subber(match):
-            key = match.group().upper()
-            return color_mapping[key] if key in color_mapping else key
-        return re.sub(regex, subber, svg), svg_options
+        return update_svg_colors(options, svg)
 
     @http.route(['/web_editor/image_shape/<string:img_key>/<module>/<path:filename>'], type='http', auth="public", website=True)
     def image_shape(self, module, filename, img_key, **kwargs):

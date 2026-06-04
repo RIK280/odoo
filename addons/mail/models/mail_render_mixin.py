@@ -20,24 +20,24 @@ from odoo.tools.rendering_tools import convert_inline_template_to_qweb, parse_in
 
 _logger = logging.getLogger(__name__)
 
-def format_date(env, date, pattern=False, lang_code=False):
+def _safe_format(tools_fn, fallback_value, **kwargs):
+    """Call a ``tools.format_*`` function, returning *fallback_value* on locale errors."""
     try:
-        return tools.format_date(env, date, date_format=pattern, lang_code=lang_code)
+        return tools_fn(**kwargs)
     except babel.core.UnknownLocaleError:
-        return date
+        return fallback_value
+
+
+def format_date(env, date, pattern=False, lang_code=False):
+    return _safe_format(tools.format_date, date, env=env, value=date, date_format=pattern, lang_code=lang_code)
 
 
 def format_datetime(env, dt, tz=False, dt_format='medium', lang_code=False):
-    try:
-        return tools.format_datetime(env, dt, tz=tz, dt_format=dt_format, lang_code=lang_code)
-    except babel.core.UnknownLocaleError:
-        return dt
+    return _safe_format(tools.format_datetime, dt, env=env, value=dt, tz=tz, dt_format=dt_format, lang_code=lang_code)
+
 
 def format_time(env, time, tz=False, time_format='medium', lang_code=False):
-    try:
-        return tools.format_time(env, time, tz=tz, time_format=time_format, lang_code=lang_code)
-    except babel.core.UnknownLocaleError:
-        return time
+    return _safe_format(tools.format_time, time, env=env, value=time, tz=tz, time_format=time_format, lang_code=lang_code)
 
 class MailRenderMixin(models.AbstractModel):
     _name = 'mail.render.mixin'
